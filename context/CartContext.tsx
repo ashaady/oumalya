@@ -182,30 +182,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     } catch {}
 
     try {
-      const res = await fetch('/api/categories');
+      const res = await fetch('/api/categories', { cache: 'no-store' });
       if (res.ok) {
         const apiData: CategoryItem[] = await res.json();
-        if (Array.isArray(apiData) && apiData.length > 0) {
-          const apiIds = new Set(apiData.map(c => c.id));
-          const missingLocals = localCats.filter(c => !apiIds.has(c.id));
-
-          if (missingLocals.length > 0) {
-            for (const missing of missingLocals) {
-              try {
-                await fetch('/api/categories', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(missing)
-                });
-              } catch {}
-            }
-            const merged = [...apiData, ...missingLocals];
-            setCategories(merged);
-            try { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(merged)); } catch {}
-          } else {
-            setCategories(apiData);
-            try { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(apiData)); } catch {}
-          }
+        if (Array.isArray(apiData)) {
+          setCategories(apiData);
+          try { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(apiData)); } catch {}
         }
       }
     } catch {}
