@@ -1,0 +1,123 @@
+/* Mobile-First & Responsive Enhancements for OUMALYA WORLD */
+
+@media (max-width: 768px) {
+  /* Global mobile safety */
+  .oumalya-home,
+  .oumalya-boutique,
+  .oumalya-subpages {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  /* Boutique: horizontal scrollable filter chips */
+  .oumalya-boutique .filter-bar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 6px;
+    gap: 8px;
+  }
+  .oumalya-boutique .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .oumalya-boutique .filter-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Boutique: Quick View Modal mobile optimization */
+  .oumalya-boutique .quick-modal {
+    grid-template-columns: 1fr !important;
+    width: 94vw !important;
+    max-width: 94vw !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+    border-radius: 18px !important;
+  }
+  .oumalya-boutique .quick-modal-media {
+    min-height: 280px !important;
+    max-height: 360px !important;
+  }
+  .oumalya-boutique .quick-modal-body {
+    padding: 18px 16px 22px !important;
+  }
+  .oumalya-boutique .quick-modal-body h2 {
+    font-size: 22px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Boutique: Controls full width */
+  .oumalya-boutique .controls {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 10px;
+  }
+  .oumalya-boutique .search-box,
+  .oumalya-boutique .sort-holder,
+  .oumalya-boutique .sort-select {
+    width: 100% !important;
+    min-height: 44px;
+  }
+
+  /* Touch targets (min 44px) */
+  .oumalya-home .product-action,
+  .oumalya-boutique .product-action,
+  .oumalya-subpages .btn {
+    min-height: 44px;
+  }
+
+  /* Subpages: safe area for sticky mobile bar */
+  .oumalya-subpages .sticky-mobile {
+    padding-bottom: max(11px, env(safe-area-inset-bottom));
+  }
+
+  /* Subpages: horizontal scroll for product thumbnails */
+  .oumalya-subpages .thumbs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap !important;
+    padding-bottom: 4px;
+  }
+  .oumalya-subpages .thumbs .thumb {
+    flex: 0 0 auto;
+  }
+
+  /* Admin: single column modal on mobile */
+  .oumalya-admin .modal-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .oumalya-admin .modal-preview {
+    display: none !important;
+  }
+  .oumalya-admin .modal-card {
+    width: 96vw !important;
+    max-height: 92vh !important;
+    padding: 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Extra small screens (320px - 480px) */
+  .oumalya-home .brand-main,
+  .oumalya-boutique .brand strong,
+  .oumalya-subpages .logo strong {
+    font-size: 13px !important;
+    letter-spacing: 5px !important;
+  }
+
+  .oumalya-home .hero-copy h1,
+  .oumalya-boutique .hero-copy h1 {
+    font-size: 34px !important;
+    line-height: 1.08 !important;
+  }
+
+  .oumalya-home .product-grid,
+  .oumalya-boutique .product-grid,
+  .oumalya-subpages .products-grid {
+    gap: 16px 10px !important;
+  }
+}
