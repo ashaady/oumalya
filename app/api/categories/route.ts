@@ -99,7 +99,8 @@ export async function POST(req: NextRequest) {
     };
 
     try { saveCategoryToDb(newCategory); } catch {}
-    const all = getStoredCategories();
+    const cloudCatalog = await getCatalogFromSupabase();
+    const all = (cloudCatalog && Array.isArray(cloudCatalog.categories)) ? [...cloudCatalog.categories] : getStoredCategories();
     const idx = all.findIndex(c => c.id === id);
     if (idx !== -1) {
       all[idx] = newCategory;
@@ -127,7 +128,8 @@ export async function DELETE(req: NextRequest) {
     }
 
     try { deleteCategoryFromDb(id); } catch {}
-    let all = getStoredCategories();
+    const cloudCatalog = await getCatalogFromSupabase();
+    let all = (cloudCatalog && Array.isArray(cloudCatalog.categories)) ? [...cloudCatalog.categories] : getStoredCategories();
     all = all.filter(c => c.id !== id);
     saveCategoriesToFile(all);
     await saveCatalogToSupabase(undefined, all);
