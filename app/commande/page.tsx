@@ -59,7 +59,7 @@ export default function CommandePage() {
         `✨ *NOUVELLE COMMANDE OUMALYA WORLD* ✨\n` +
         `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
         `📋 *Réf. Commande :* ${orderRef}\n\n` +
-        `👤 *Cliente :* ${nom.trim()}\n` +
+        `👤 *Client(e) :* ${nom.trim()}\n` +
         `📞 *Téléphone / WhatsApp :* ${telephone.trim()}\n` +
         `📍 *Lieu de livraison :* ${lieu.trim()}\n\n` +
         `🛍️ *Articles commandés :*\n` +
@@ -113,9 +113,12 @@ export default function CommandePage() {
         console.warn('Order API timeout/error (continuing to WhatsApp):', apiErr);
       }
 
-      // 5. Open WhatsApp directly to 221 78 599 91 86
+      // 5. Open WhatsApp directly to 221 78 599 91 86 (fallback to location.href on mobile if popup blocked)
       const waUrl = `https://wa.me/${OFFICIAL_WHATSAPP}?text=${encodeURIComponent(whatsappMsg)}`;
-      window.open(waUrl, '_blank');
+      const waWin = window.open(waUrl, '_blank');
+      if (!waWin || waWin.closed || typeof waWin.closed === 'undefined') {
+        window.location.href = waUrl;
+      }
 
       // 6. Set confirmation & clear cart
       setConfirmedOrder({
