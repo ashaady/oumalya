@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
@@ -9,6 +9,25 @@ import { DEFAULT_HOMEPAGE_SETTINGS } from '@/data/homepage';
 
 export default function HomePage() {
   const router = useRouter();
+  const catCarouselRef = useRef<HTMLElement | null>(null);
+  const isCatPausedRef = useRef(false);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const el = catCarouselRef.current;
+      if (!el || isCatPausedRef.current || window.innerWidth > 768) return;
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 0) return;
+      if (el.scrollLeft >= maxScroll - 8) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        const firstCard = el.querySelector('.category') as HTMLElement | null;
+        const step = firstCard ? firstCard.offsetWidth + 12 : el.clientWidth * 0.78;
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }, 3500);
+    return () => clearInterval(timer);
+  }, []);
   const {
     products,
     categories,
@@ -175,7 +194,13 @@ export default function HomePage() {
 
         <div className="container">
           {/* Categories Section */}
-          <section aria-label="Nos catégories" className="categories">
+          <section
+            aria-label="Nos catégories"
+            className="categories"
+            ref={catCarouselRef}
+            onTouchStart={() => { isCatPausedRef.current = true; }}
+            onTouchEnd={() => { setTimeout(() => { isCatPausedRef.current = false; }, 4000); }}
+          >
             {categories && categories.length > 0 ? (
               categories.map((cat) => {
                 const customCard = homeSettings?.categoryCards?.find(c => c.id === cat.id);
