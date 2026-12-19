@@ -133,32 +133,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {}
 
-    // 2. Fetch from API (canonical source of truth, sync any newly added local products)
+    // 2. Fetch from API (canonical source of truth)
     try {
-      const res = await fetch('/api/products');
+      const res = await fetch('/api/products', { cache: 'no-store' });
       if (res.ok) {
         const apiData: Product[] = await res.json();
-        if (Array.isArray(apiData) && apiData.length > 0) {
-          const apiIds = new Set(apiData.map(p => p.id));
-          const missingLocals = localList.filter(p => !apiIds.has(p.id));
-
-          if (missingLocals.length > 0) {
-            for (const missing of missingLocals) {
-              try {
-                await fetch('/api/products', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(missing)
-                });
-              } catch {}
-            }
-            const merged = [...apiData, ...missingLocals];
-            setProducts(merged);
-            try { localStorage.setItem(PRODUCTS_KEY, JSON.stringify(merged)); } catch {}
-          } else {
-            setProducts(apiData);
-            try { localStorage.setItem(PRODUCTS_KEY, JSON.stringify(apiData)); } catch {}
-          }
+        if (Array.isArray(apiData)) {
+          setProducts(apiData);
+          try { localStorage.setItem(PRODUCTS_KEY, JSON.stringify(apiData)); } catch {}
           return;
         }
       }
