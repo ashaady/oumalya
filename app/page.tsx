@@ -208,7 +208,7 @@ export default function HomePage() {
                 const cardClass = isAbaya ? 'category abaya abayas' : `category ${cat.id}`;
                 const title = customCard?.title || cat.name;
                 const subtitle = customCard?.subtitle || (isAbaya ? 'Élégance, confort et modernité' : cat.id === 'crocs' ? 'Confort et style au quotidien' : 'Découvrez notre collection exclusive');
-                const image = customCard?.image || cat.image || (cat.id === 'crocs' ? '/images/category-crocs.jpg' : '/images/category-abayas.jpg');
+                const image = cat.image || customCard?.image || (cat.id === 'crocs' ? '/images/category-crocs.jpg' : '/images/category-abayas.jpg');
                 const link = customCard?.link || `/boutique?categorie=${cat.id}`;
                 const objectPos = customCard?.objectPosition || (isAbaya ? 'center 15%' : 'center');
                 return (
