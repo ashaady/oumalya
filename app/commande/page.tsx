@@ -71,39 +71,47 @@ export default function CommandePage() {
         (note.trim() ? `📝 *Note client :* ${note.trim()}\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n` : '') +
         `\nBonjour OUMALYA, je viens de valider ma commande sur le site internet et je souhaite confirmer les détails de livraison avec vous au *${lieu.trim()}*. Merci ! ✨`;
 
-      // 4. Register order in database via /api/orders
+      // 4. Register order in database via /api/orders (with 6s timeout so it never hangs)
       const splitNames = nom.trim().split(' ');
       const prenomPart = splitNames[0] || '';
       const nomPart = splitNames.slice(1).join(' ') || prenomPart;
 
-      await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: orderRef,
-          customer: {
-            prenom: prenomPart,
-            nom: nomPart,
-            telephone: telephone.trim(),
-            ville: lieu.trim(),
-            adresse: lieu.trim(),
-            livraison: 'À convenir sur WhatsApp',
-            note: note.trim()
-          },
-          items: cartEntries.map(x => ({
-            id: x.p.id,
-            name: x.p.name,
-            size: x.size,
-            qty: x.qty,
-            price: x.p.price,
-            img: x.p.img || x.p.image
-          })),
-          subtotal: totalPrice,
-          deliveryFee: 0,
-          total: totalPrice,
-          status: 'pending'
-        })
-      });
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 6000);
+        await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            id: orderRef,
+            customer: {
+              prenom: prenomPart,
+              nom: nomPart,
+              telephone: telephone.trim(),
+              ville: lieu.trim(),
+              adresse: lieu.trim(),
+              livraison: 'À convenir sur WhatsApp',
+              note: note.trim()
+            },
+            items: cartEntries.map(x => ({
+              id: x.p.id,
+              name: x.p.name,
+              size: x.size,
+              qty: x.qty,
+              price: x.p.price,
+              img: x.p.img || x.p.image
+            })),
+            subtotal: totalPrice,
+            deliveryFee: 0,
+            total: totalPrice,
+            status: 'pending'
+          })
+        });
+        clearTimeout(timeoutId);
+      } catch (apiErr) {
+        console.warn('Order API timeout/error (continuing to WhatsApp):', apiErr);
+      }
 
       // 5. Open WhatsApp directly to 221 78 599 91 86
       const waUrl = `https://wa.me/${OFFICIAL_WHATSAPP}?text=${encodeURIComponent(whatsappMsg)}`;
