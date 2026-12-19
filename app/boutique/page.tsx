@@ -159,9 +159,9 @@ function BoutiqueContent() {
         >
           <svg><use href="#ico-menu"></use></svg>
         </button>
-        <Link aria-label="OUMALYA CLOTHING — accueil" className="brand" href="/">
+        <Link aria-label="OUMALYA WORLD — accueil" className="brand" href="/">
           <strong>OUMALYA</strong>
-          <small>CLOTHING</small>
+          <small>WORLD</small>
         </Link>
         <nav aria-label="Navigation principale" className={`nav ${menuOpen ? 'open' : ''}`} id="mainNav">
           <Link href="/" onClick={() => setMenuOpen(false)}>Accueil</Link>
@@ -410,7 +410,7 @@ function BoutiqueContent() {
 
           <section className="promo" id="apropos">
             <div className="promo-content">
-              <p className="kicker">OUMALYA CLOTHING</p>
+              <p className="kicker">OUMALYA WORLD</p>
               <h2>Un style qui<br />vous ressemble.</h2>
               <p>
                 Entre douceur, simplicité et modernité, trouvez les pièces qui vous accompagnent au quotidien.
@@ -435,7 +435,7 @@ function BoutiqueContent() {
             <div>
               <Link className="brand footer-brand" href="/">
                 <strong>OUMALYA</strong>
-                <small>CLOTHING</small>
+                <small>WORLD</small>
               </Link>
               <p>
                 Abayas élégantes &amp; Crocs tendance. Une boutique pensée pour celles qui aiment se démarquer en douceur.
@@ -478,7 +478,7 @@ function BoutiqueContent() {
             </div>
           </div>
           <div className="footer-end">
-            <span>© 2026 OUMALYA CLOTHING. Tous droits réservés.</span>
+            <span>© 2026 OUMALYA WORLD. Tous droits réservés.</span>
             <span>Créé avec soin ♡</span>
           </div>
         </div>

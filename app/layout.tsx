@@ -8,8 +8,8 @@ import '@/styles/admin.scoped.css';
 import { CartProvider } from '@/context/CartContext';
 
 export const metadata: Metadata = {
-  title: 'OUMALYA CLOTHING — Élégance au quotidien',
-  description: 'OUMALYA CLOTHING — Abayas élégantes et Crocs tendance au Sénégal.',
+  title: 'OUMALYA WORLD — Élégance au quotidien',
+  description: 'OUMALYA WORLD — Abayas élégantes et Crocs tendance au Sénégal.',
 };
 
 export const viewport: Viewport = {

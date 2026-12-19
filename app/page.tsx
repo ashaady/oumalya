@@ -91,9 +91,9 @@ export default function HomePage() {
         >
           <svg><use href="#i-menu"></use></svg>
         </button>
-        <Link aria-label="OUMALYA CLOTHING, accueil" className="brand" href="/">
+        <Link aria-label="OUMALYA WORLD, accueil" className="brand" href="/">
           <span className="brand-name">OUMALYA</span>
-          <span className="brand-sub">CLOTHING</span>
+          <span className="brand-sub">WORLD</span>
         </Link>
         <nav aria-label="Navigation principale" className={`main-nav ${menuOpen ? 'open' : ''}`} id="mainNav">
           <Link className="active" href="/" onClick={() => setMenuOpen(false)}>Accueil</Link>
@@ -345,7 +345,7 @@ export default function HomePage() {
       <footer className="footer" id="contact">
         <div className="home-footer-inner">
           <div>
-            <strong>OUMALYA CLOTHING</strong>
+            <strong>OUMALYA WORLD</strong>
             <p>Abayas élégantes &amp; Crocs tendance au Sénégal.</p>
           </div>
           <nav aria-label="Navigation de bas de page">

@@ -56,7 +56,7 @@ export default function CommandePage() {
 
       // 3. Pre-formatted official WhatsApp message
       const whatsappMsg =
-        `✨ *NOUVELLE COMMANDE OUMALYA CLOTHING* ✨\n` +
+        `✨ *NOUVELLE COMMANDE OUMALYA WORLD* ✨\n` +
         `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
         `📋 *Réf. Commande :* ${orderRef}\n\n` +
         `👤 *Cliente :* ${nom.trim()}\n` +

@@ -30,9 +30,9 @@ export default function SubpageLayout({ children }: SubpageLayoutProps) {
           </svg>
         </button>
 
-        <Link className="logo" href="/" aria-label="OUMALYA CLOTHING, accueil">
+        <Link className="logo" href="/" aria-label="OUMALYA WORLD, accueil">
           <strong>OUMALYA</strong>
-          <small>CLOTHING</small>
+          <small>WORLD</small>
         </Link>
 
         <nav id="siteNav" className={`nav ${menuOpen ? 'open' : ''}`} aria-label="Menu principal">
@@ -81,7 +81,7 @@ export default function SubpageLayout({ children }: SubpageLayoutProps) {
             <div>
               <Link href="/" className="logo footer-brand">
                 <strong>OUMALYA</strong>
-                <small>CLOTHING</small>
+                <small>WORLD</small>
               </Link>
               <p>Une sélection d’abayas élégantes et de Crocs tendance pour exprimer votre style en douceur.</p>
             </div>
@@ -117,7 +117,7 @@ export default function SubpageLayout({ children }: SubpageLayoutProps) {
             </div>
           </div>
           <div className="footer-bottom">
-            <span>© 2026 OUMALYA CLOTHING. Tous droits réservés.</span>
+            <span>© 2026 OUMALYA WORLD. Tous droits réservés.</span>
             <span>Démo e-commerce · Commandes non transmises automatiquement</span>
           </div>
         </div>

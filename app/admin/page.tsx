@@ -590,7 +590,7 @@ export default function AdminPage() {
     const cleanPhone = order.customer.telephone.replace(/[^0-9]/g, '');
     const itemsSummary = order.items.map(it => `${it.qty}x ${it.name} (${it.size})`).join(', ');
     const message = `Bonjour Madame / Monsieur ${order.customer.prenom} ${order.customer.nom},\n\n` +
-      `C'est le service client OUMALYA CLOTHING. Nous vous contactons concernant votre commande #${order.id} :\n` +
+      `C'est le service client OUMALYA WORLD. Nous vous contactons concernant votre commande #${order.id} :\n` +
       `• Articles : ${itemsSummary}\n` +
       `• Montant total : ${formatPrice(order.total)}\n` +
       `• Lieu de livraison : ${order.customer.ville} (${order.customer.adresse})\n\n` +
@@ -1063,7 +1063,7 @@ export default function AdminPage() {
             marginTop: '4px',
             marginBottom: '14px'
           }}>
-            CLOTHING
+            WORLD
           </div>
         </div>
         <p style={{ color: '#6e6268', fontSize: '13.5px', marginTop: '4px', fontWeight: 500 }}>
@@ -1117,7 +1117,7 @@ export default function AdminPage() {
               textTransform: 'uppercase',
               marginBottom: '16px'
             }}>
-              CLOTHING
+              WORLD
             </div>
           </Link>
 

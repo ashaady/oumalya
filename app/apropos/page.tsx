@@ -39,7 +39,7 @@ export default function AproposPage() {
             </h2>
             <div className="pink-divider"></div>
             <p>
-              OUMALYA CLOTHING, c’est l’envie de réunir des abayas féminines et des Crocs personnalisées dans une boutique à l’identité douce et contemporaine.
+              OUMALYA WORLD, c’est l’envie de réunir des abayas féminines et des Crocs personnalisées dans une boutique à l’identité douce et contemporaine.
             </p>
             <p>
               Des pièces fluides, des teintes délicates et des accessoires pleins de caractère : chaque sélection invite à composer une tenue dans laquelle on se sent bien.

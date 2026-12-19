@@ -19,7 +19,7 @@ export default function ContactPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const msg = `Bonjour OUMALYA CLOTHING,\nNom : ${formData.nom}\nTéléphone : ${formData.telephone}\nSujet : ${formData.sujet}\n\n${formData.message}`;
+    const msg = `Bonjour OUMALYA WORLD,\nNom : ${formData.nom}\nTéléphone : ${formData.telephone}\nSujet : ${formData.sujet}\n\n${formData.message}`;
     setPreparedMessage(msg);
     showToast('Message prêt. Copiez-le pour contacter la boutique.');
 
