@@ -95,7 +95,8 @@ export async function POST(req: NextRequest) {
       icon,
       image,
       defaultSizes,
-      isDefault: false
+      isDefault: false,
+      available: body.available !== false
     };
 
     try { saveCategoryToDb(newCategory); } catch {}

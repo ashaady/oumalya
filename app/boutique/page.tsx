@@ -254,10 +254,17 @@ function BoutiqueContent() {
                       className={`category-mini ${category === c.id ? 'active' : ''}`}
                       data-category={c.id}
                       type="button"
-                      onClick={() => selectCategory(c.id, true)}
+                      onClick={() => {
+                        if (c.available === false) {
+                          showToast('Cette catégorie est momentanément indisponible.');
+                          return;
+                        }
+                        selectCategory(c.id, true);
+                      }}
+                      style={c.available === false ? { opacity: 0.65 } : undefined}
                     >
                       <img alt={c.name} src={c.image || (c.id === 'crocs' ? '/images/category-crocs.jpg' : '/images/category-abayas.jpg')} />
-                      <span>{c.icon ? `${c.icon} ` : ''}{c.name}</span>
+                      <span>{c.icon ? `${c.icon} ` : ''}{c.name}{c.available === false ? ' (Indisponible)' : ''}</span>
                       <small>{count.toString().padStart(2, '0')}</small>
                     </button>
                   );

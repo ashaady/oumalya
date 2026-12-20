@@ -6,6 +6,7 @@ export interface CategoryItem {
   image?: string;
   defaultSizes?: string[];
   isDefault?: boolean;
+  available?: boolean;
 }
 
 export const DEFAULT_CATEGORIES: CategoryItem[] = [

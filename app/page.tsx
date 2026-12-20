@@ -211,20 +211,47 @@ export default function HomePage() {
                 const image = cat.image || customCard?.image || (cat.id === 'crocs' ? '/images/category-crocs.jpg' : '/images/category-abayas.jpg');
                 const link = customCard?.link || `/boutique?categorie=${cat.id}`;
                 const objectPos = customCard?.objectPosition || (isAbaya ? 'center 15%' : 'center');
+                const isUnavailable = cat.available === false;
                 return (
-                  <article key={cat.id} className={cardClass} id={cat.id}>
+                  <article
+                    key={cat.id}
+                    className={cardClass}
+                    id={cat.id}
+                    onClick={isUnavailable ? (e) => {
+                      e.preventDefault();
+                      showToast('Cette catégorie est momentanément indisponible.');
+                    } : undefined}
+                    style={isUnavailable ? { cursor: 'not-allowed', opacity: 0.85 } : undefined}
+                  >
                     <img
                       alt={title}
                       className="category-photo"
                       loading="lazy"
                       src={image}
-                      style={{ objectPosition: objectPos }}
+                      style={{ objectPosition: objectPos, ...(isUnavailable ? { filter: 'grayscale(35%)' } : {}) }}
                     />
+                    {isUnavailable && (
+                      <span style={{
+                        position: 'absolute', top: '12px', right: '12px', zIndex: 3,
+                        background: 'rgba(18,14,16,0.82)', color: '#fff',
+                        padding: '4px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 700
+                      }}>
+                        Indisponible
+                      </span>
+                    )}
                     <div className="category-copy">
                       <h2>{title}</h2>
                       <p>{subtitle}</p>
-                      <Link className="pill-button" href={link}>
-                        Voir la collection <svg><use href="#i-arrow"></use></svg>
+                      <Link
+                        className="pill-button"
+                        href={isUnavailable ? '#' : link}
+                        onClick={isUnavailable ? (e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          showToast('Cette catégorie est momentanément indisponible.');
+                        } : undefined}
+                      >
+                        {isUnavailable ? 'Indisponible' : <>Voir la collection <svg><use href="#i-arrow"></use></svg></>}
                       </Link>
                     </div>
                   </article>

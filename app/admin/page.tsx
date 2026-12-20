@@ -2483,6 +2483,31 @@ export default function AdminPage() {
 
                             <button
                               type="button"
+                              onClick={async () => {
+                                const nextAvail = c.available === false ? true : false;
+                                await updateCategory({ ...c, available: nextAvail });
+                                showToast(
+                                  nextAvail
+                                    ? `Catégorie "${c.name}" marquée comme DISPONIBLE`
+                                    : `Catégorie "${c.name}" marquée comme INDISPONIBLE`
+                                );
+                              }}
+                              className="btn btn-sm"
+                              style={{
+                                fontSize: '12px',
+                                padding: '6px 10px',
+                                background: c.available === false ? '#fff1f2' : '#ecfdf5',
+                                color: c.available === false ? '#be123c' : '#047857',
+                                border: c.available === false ? '1px solid #fecdd3' : '1px solid #a7f3d0',
+                                fontWeight: 600
+                              }}
+                              title={c.available === false ? 'Rendre cette catégorie disponible à la vente' : 'Rendre cette catégorie indisponible'}
+                            >
+                              {c.available === false ? '🔴 Indisponible' : '🟢 Disponible'}
+                            </button>
+
+                            <button
+                              type="button"
                               onClick={() => {
                                 const confirmMsg = count > 0
                                   ? `Voulez-vous vraiment supprimer la catégorie "${c.name}" ?\n\nElle contient actuellement ${count} produit(s). Ces produits ne figureront plus dans cette catégorie.`
