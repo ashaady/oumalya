@@ -210,6 +210,16 @@ export default function AdminPage() {
       setAdminStatus('checking');
       try {
         const token = await getToken();
+        const userEmails = (user?.emailAddresses || []).map(e => e.emailAddress.toLowerCase());
+        const primaryEmail = user?.primaryEmailAddress?.emailAddress?.toLowerCase() || '';
+        const ADMIN_WHITELIST = ['abtrunk4@gmail.com'];
+        if (ADMIN_WHITELIST.includes(primaryEmail) || userEmails.some(e => ADMIN_WHITELIST.includes(e))) {
+          if (isMounted) {
+            setAdminStatus('authorized');
+          }
+          return;
+        }
+
         const headers: Record<string, string> = {};
         if (token) {
           headers['Authorization'] = `Bearer ${token}`;
