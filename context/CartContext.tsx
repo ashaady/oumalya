@@ -240,7 +240,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       icon: data.icon || '✨',
       image: data.image || '/images/hero-abaya-pink.jpg',
       defaultSizes: data.defaultSizes || ['Standard'],
-      isDefault: false
+      isDefault: false,
+      available: data.available !== false
     };
 
     // Optimistic local update
