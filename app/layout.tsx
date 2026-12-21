@@ -9,8 +9,13 @@ import '@/styles/mobile-first.css';
 import { CartProvider } from '@/context/CartContext';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://oumalyaworld.com'),
   title: 'OUMALYA WORLD — Élégance au quotidien',
   description: 'OUMALYA WORLD — Abayas élégantes et Crocs tendance au Sénégal.',
+  openGraph: {
+    url: 'https://oumalyaworld.com',
+    siteName: 'OUMALYA WORLD',
+  },
 };
 
 export const viewport: Viewport = {
