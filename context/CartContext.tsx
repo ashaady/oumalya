@@ -24,6 +24,7 @@ export interface CartContextType {
 
   // Categories
   categories: CategoryItem[];
+  isCategoryUnavailable: (catId?: string) => boolean;
   refreshCategories: () => Promise<void>;
   addCategory: (data: Partial<CategoryItem>) => Promise<CategoryItem | null>;
   updateCategory: (cat: CategoryItem) => Promise<CategoryItem | null>;
@@ -548,9 +549,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, []);
 
+  const isCategoryUnavailable = useCallback((catId?: string): boolean => {
+    if (!catId) return false;
+    const norm = catId.toLowerCase();
+    const found = categories.find(c => c.id.toLowerCase() === norm);
+    return found ? found.available === false : false;
+  }, [categories]);
+
   const addToCart = useCallback((id: string, size = 'default', qty = 1) => {
     const p = productsById[id] || DEFAULT_BY_ID[id];
     if (!p) return;
+    if (isCategoryUnavailable(p.category || p.cat)) {
+      showToast('Cette catégorie est momentanément indisponible.');
+      return;
+    }
     setCart(prev => {
       const updated = { ...prev };
       if (!updated[id]) updated[id] = {};
@@ -562,9 +574,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return updated;
     });
     showToast(`${p.name} ajouté au panier`);
-  }, [productsById, showToast]);
+  }, [productsById, isCategoryUnavailable, showToast]);
 
   const updateQuantity = useCallback((id: string, size: string, delta: number) => {
+    if (delta > 0) {
+      const p = productsById[id] || DEFAULT_BY_ID[id];
+      if (p && isCategoryUnavailable(p.category || p.cat)) {
+        showToast('Cette catégorie est momentanément indisponible.');
+        return;
+      }
+    }
     setCart(prev => {
       if (!prev[id] || prev[id][size] === undefined) return prev;
       const updated = { ...prev };
@@ -694,6 +713,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         deleteProduct,
         resetProducts,
         categories,
+        isCategoryUnavailable,
         refreshCategories,
         addCategory,
         updateCategory,

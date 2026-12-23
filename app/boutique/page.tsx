@@ -12,6 +12,7 @@ function BoutiqueContent() {
   const {
     products,
     categories,
+    isCategoryUnavailable,
     cart,
     addToCart,
     updateQuantity,
@@ -38,6 +39,11 @@ function BoutiqueContent() {
   const [modalImgIndex, setModalImgIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
 
+  const sortedCategories = useMemo(
+    () => [...categories].sort((a, b) => (a.available === false ? 1 : 0) - (b.available === false ? 1 : 0)),
+    [categories]
+  );
+
   // Sync category with URL search param (?categorie=...)
   useEffect(() => {
     const cat = searchParams.get('categorie');
@@ -49,24 +55,31 @@ function BoutiqueContent() {
   }, [searchParams]);
 
   const selectCategory = (val: string, scroll = false) => {
+    if (val !== 'all' && val !== 'favorites' && isCategoryUnavailable(val)) {
+      showToast('Cette catégorie est momentanément indisponible.');
+      return;
+    }
     setCategory(val);
+    const nextUrl = val === 'all' ? '/boutique' : `/boutique?categorie=${encodeURIComponent(val)}`;
+    router.replace(nextUrl, { scroll: false });
     if (scroll) {
       document.getElementById('catalogue')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
   const filteredProducts = useMemo(() => {
-    const validCatIds = new Set(categories.map(c => c.id));
+    const validCatIds = new Set(categories.map(c => c.id.toLowerCase()));
+    const normSelected = category.toLowerCase();
     let list = products.filter(p => {
-      const pCat = p.category || p.cat || '';
+      const pCat = (p.category || p.cat || '').trim().toLowerCase();
       // If categories are configured, hide products whose category was deleted
       if (validCatIds.size > 0 && !validCatIds.has(pCat)) {
         return false;
       }
       const matchesCat =
-        category === 'all' ||
-        (category === 'favorites' && favorites[p.id]) ||
-        category.toLowerCase() === pCat.toLowerCase();
+        normSelected === 'all' ||
+        (normSelected === 'favorites' && !!favorites[p.id]) ||
+        normSelected === pCat;
 
       const normQuery = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       const normName = p.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -76,17 +89,21 @@ function BoutiqueContent() {
     });
 
     if (sort === 'price-up') {
-      list.sort((a, b) => a.price - b.price || a.order - b.order);
+      list = [...list].sort((a, b) => a.price - b.price || a.order - b.order);
     } else if (sort === 'price-down') {
-      list.sort((a, b) => b.price - a.price || a.order - b.order);
+      list = [...list].sort((a, b) => b.price - a.price || a.order - b.order);
     } else if (sort === 'name') {
-      list.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+      list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     }
 
     return list;
-  }, [products, category, query, sort, favorites]);
+  }, [products, categories, category, query, sort, favorites]);
 
   const openQuick = (p: Product) => {
+    if (isCategoryUnavailable(p.category || p.cat)) {
+      showToast('Cette catégorie est momentanément indisponible.');
+      return;
+    }
     setModalProduct(p);
     setModalImgIndex(0);
     setSelectedSize(null);
@@ -100,6 +117,10 @@ function BoutiqueContent() {
 
   const handleModalAdd = () => {
     if (!modalProduct) return;
+    if (isCategoryUnavailable(modalProduct.category || modalProduct.cat)) {
+      showToast('Cette catégorie est momentanément indisponible.');
+      return;
+    }
     if (!selectedSize) {
       showToast('Choisissez une taille pour continuer');
       return;
@@ -130,7 +151,7 @@ function BoutiqueContent() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [closeCart]);
+  }, [closeCart, modalProduct]);
 
   return (
     <div className="oumalya-boutique">
@@ -166,12 +187,12 @@ function BoutiqueContent() {
         <nav aria-label="Navigation principale" className={`nav ${menuOpen ? 'open' : ''}`} id="mainNav">
           <Link href="/" onClick={() => setMenuOpen(false)}>Accueil</Link>
           <Link className="active" href="/boutique" onClick={() => setMenuOpen(false)}>Boutique</Link>
-          {categories.map(c => (
+          {sortedCategories.map(c => (
             <button
               key={c.id}
               type="button"
-              className={category === c.id ? 'active' : ''}
-              style={{ background: 'none', border: 'none', font: 'inherit', padding: 0, cursor: 'pointer', color: 'inherit' }}
+              className={category.toLowerCase() === c.id.toLowerCase() ? 'active' : ''}
+              style={{ background: 'none', border: 'none', font: 'inherit', padding: 0, cursor: 'pointer', color: 'inherit', opacity: c.available === false ? 0.55 : 1 }}
               onClick={() => { selectCategory(c.id, true); setMenuOpen(false); }}
             >
               {c.name}
@@ -245,15 +266,13 @@ function BoutiqueContent() {
                 <p>{categories.length > 1 ? `Découvrez nos ${categories.length} univers.` : 'Découvrez nos pièces sélectionnées.'}</p>
               </div>
               <div className="category-cards" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                {[...categories]
-                  .sort((a, b) => (a.available === false ? 1 : 0) - (b.available === false ? 1 : 0))
-                  .map(c => {
-                  const count = products.filter(p => (p.category || p.cat) === c.id).length;
+                {sortedCategories.map(c => {
+                  const count = products.filter(p => (p.category || p.cat || '').toLowerCase() === c.id.toLowerCase()).length;
                   return (
                     <button
                       key={c.id}
-                      aria-pressed={category === c.id}
-                      className={`category-mini ${category === c.id ? 'active' : ''}`}
+                      aria-pressed={category.toLowerCase() === c.id.toLowerCase()}
+                      className={`category-mini ${category.toLowerCase() === c.id.toLowerCase() ? 'active' : ''}`}
                       data-category={c.id}
                       type="button"
                       onClick={() => {
@@ -320,15 +339,16 @@ function BoutiqueContent() {
                 >
                   Tout voir
                 </button>
-                {categories.map(c => (
+                {sortedCategories.map(c => (
                   <button
                     key={c.id}
-                    aria-pressed={category === c.id}
-                    className={`filter-chip ${category === c.id ? 'active' : ''}`}
+                    aria-pressed={category.toLowerCase() === c.id.toLowerCase()}
+                    className={`filter-chip ${category.toLowerCase() === c.id.toLowerCase() ? 'active' : ''}`}
                     data-category={c.id}
                     onClick={() => selectCategory(c.id)}
+                    style={c.available === false ? { opacity: 0.6 } : undefined}
                   >
-                    {c.icon ? `${c.icon} ` : ''}{c.name}
+                    {c.icon ? `${c.icon} ` : ''}{c.name}{c.available === false ? ' (Indisponible)' : ''}
                   </button>
                 ))}
                 <button
@@ -362,53 +382,90 @@ function BoutiqueContent() {
                   </button>
                 </div>
               ) : (
-                filteredProducts.map(p => (
-                  <article key={p.id} className="product-card">
-                    <div className="picture">
-                      <Link href={`/produit?id=${p.id}`} className="product-pic-link">
-                        <img src={p.img} alt={p.name} loading="lazy" />
-                      </Link>
-                      <span className="product-badge">{p.badge}</span>
-                      <button
-                        aria-label={`Favoris : ${p.name}`}
-                        aria-pressed={isFavorite(p.id)}
-                        className={`wishlist ${isFavorite(p.id) ? 'on' : ''}`}
-                        data-fav={p.id}
-                        onClick={() => toggleFavorite(p.id)}
-                      >
-                        <svg><use href="#ico-heart"></use></svg>
-                      </button>
-                      <button
-                        className="quick-btn"
-                        data-quick={p.id}
-                        onClick={() => openQuick(p)}
-                      >
-                        Aperçu rapide
-                      </button>
-                    </div>
-                    <div className="product-body">
-                      <div className="product-meta">{p.catLabel}</div>
-                      <h3 className="product-name">
-                        <Link href={`/produit?id=${p.id}`}>{p.name}</Link>
-                      </h3>
-                      <p className="price">{formatPrice(p.price)}</p>
-                      <div className="swatches">
-                        <i
-                          className={`swatch ${p.color === 'Rose' ? 'pink' : p.color === 'Taupe' ? 'taupe' : 'black'}`}
-                          aria-label={`Couleur ${p.color}`}
-                          title={p.color}
-                        />
+                filteredProducts.map(p => {
+                  const isUnavailable = isCategoryUnavailable(p.category || p.cat);
+                  return (
+                    <article key={p.id} className="product-card" style={isUnavailable ? { opacity: 0.82 } : undefined}>
+                      <div className="picture">
+                        <Link
+                          href={isUnavailable ? '#' : `/produit?id=${p.id}`}
+                          className="product-pic-link"
+                          onClick={isUnavailable ? (e) => {
+                            e.preventDefault();
+                            showToast('Cette catégorie est momentanément indisponible.');
+                          } : undefined}
+                        >
+                          <img
+                            src={p.img}
+                            alt={p.name}
+                            loading="lazy"
+                            style={isUnavailable ? { filter: 'grayscale(40%)' } : undefined}
+                          />
+                        </Link>
+                        <span className="product-badge">{isUnavailable ? 'Indisponible' : p.badge}</span>
+                        <button
+                          aria-label={`Favoris : ${p.name}`}
+                          aria-pressed={isFavorite(p.id)}
+                          className={`wishlist ${isFavorite(p.id) ? 'on' : ''}`}
+                          data-fav={p.id}
+                          onClick={() => toggleFavorite(p.id)}
+                        >
+                          <svg><use href="#ico-heart"></use></svg>
+                        </button>
+                        <button
+                          className="quick-btn"
+                          data-quick={p.id}
+                          onClick={() => openQuick(p)}
+                        >
+                          {isUnavailable ? 'Indisponible' : 'Aperçu rapide'}
+                        </button>
                       </div>
-                      <button
-                        className="product-action"
-                        data-add={p.id}
-                        onClick={() => openQuick(p)}
-                      >
-                        <svg><use href="#ico-bag"></use></svg> Ajouter au panier
-                      </button>
-                    </div>
-                  </article>
-                ))
+                      <div className="product-body">
+                        <div className="product-meta">{p.catLabel}</div>
+                        <h3 className="product-name">
+                          <Link
+                            href={isUnavailable ? '#' : `/produit?id=${p.id}`}
+                            onClick={isUnavailable ? (e) => {
+                              e.preventDefault();
+                              showToast('Cette catégorie est momentanément indisponible.');
+                            } : undefined}
+                          >
+                            {p.name}
+                          </Link>
+                        </h3>
+                        <p className="price">{formatPrice(p.price)}</p>
+                        <div className="swatches">
+                          <i
+                            className={`swatch ${p.color === 'Rose' ? 'pink' : p.color === 'Taupe' ? 'taupe' : 'black'}`}
+                            aria-label={`Couleur ${p.color}`}
+                            title={p.color}
+                          />
+                        </div>
+                        <button
+                          className="product-action"
+                          data-add={p.id}
+                          aria-disabled={isUnavailable}
+                          style={isUnavailable ? { opacity: 0.55, cursor: 'not-allowed', background: '#e5dfe1', color: '#4e4e4e' } : undefined}
+                          onClick={() => {
+                            if (isUnavailable) {
+                              showToast('Cette catégorie est momentanément indisponible.');
+                              return;
+                            }
+                            openQuick(p);
+                          }}
+                        >
+                          {isUnavailable ? (
+                            'Indisponible'
+                          ) : (
+                            <>
+                              <svg><use href="#ico-bag"></use></svg> Ajouter au panier
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })
               )}
             </div>
 
@@ -455,14 +512,14 @@ function BoutiqueContent() {
               <div className="footer-links">
                 <Link href="/">Accueil</Link>
                 <Link href="/boutique">Boutique</Link>
-                {categories.map(c => (
+                {sortedCategories.map(c => (
                   <button
                     key={c.id}
                     type="button"
-                    style={{ background: 'none', border: 'none', color: 'inherit', textAlign: 'left', padding: 0, font: 'inherit', cursor: 'pointer' }}
+                    style={{ background: 'none', border: 'none', color: 'inherit', textAlign: 'left', padding: 0, font: 'inherit', cursor: 'pointer', opacity: c.available === false ? 0.6 : 1 }}
                     onClick={() => selectCategory(c.id, true)}
                   >
-                    {c.name}
+                    {c.name}{c.available === false ? ' (Indisponible)' : ''}
                   </button>
                 ))}
               </div>
@@ -757,8 +814,20 @@ function BoutiqueContent() {
                   ))}
                 </div>
               </div>
-              <button className="pinkbtn add-btn" id="modalAdd" onClick={handleModalAdd}>
-                <svg><use href="#ico-bag"></use></svg> Ajouter au panier
+              <button
+                className="pinkbtn add-btn"
+                id="modalAdd"
+                aria-disabled={isCategoryUnavailable(modalProduct.category || modalProduct.cat)}
+                style={isCategoryUnavailable(modalProduct.category || modalProduct.cat) ? { opacity: 0.55, cursor: 'not-allowed', background: '#c9bfc2' } : undefined}
+                onClick={handleModalAdd}
+              >
+                {isCategoryUnavailable(modalProduct.category || modalProduct.cat) ? (
+                  'Indisponible'
+                ) : (
+                  <>
+                    <svg><use href="#ico-bag"></use></svg> Ajouter au panier
+                  </>
+                )}
               </button>
             </div>
           </div>

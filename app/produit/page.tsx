@@ -11,7 +11,7 @@ function ProductContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const id = searchParams.get('id') || 'crocs-rose';
-  const { products, productsById, addToCart, isFavorite, toggleFavorite, showToast } = useCart();
+  const { products, productsById, isCategoryUnavailable, addToCart, isFavorite, toggleFavorite, showToast } = useCart();
   const p = productsById[id] || products.find(x => x.id === id) || products[0];
 
   const [selectedSize, setSelectedSize] = useState<string>('');
@@ -31,7 +31,13 @@ function ProductContent() {
     );
   }
 
+  const isUnavailable = isCategoryUnavailable(p.category || p.cat);
+
   const handleAddToCart = (redirect = false) => {
+    if (isUnavailable) {
+      showToast('Cette catégorie est momentanément indisponible.');
+      return;
+    }
     if (!selectedSize) {
       showToast('Choisissez votre taille ou votre pointure');
       document.getElementById('productSizes')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -190,6 +196,20 @@ function ProductContent() {
             <p className="page-kicker" id="productCategory">{p.label}</p>
             <h1 className="serif" id="productName">{p.name}</h1>
             <div className="detail-price" id="productPrice">{formatPrice(p.price)}</div>
+            {isUnavailable && (
+              <div style={{
+                marginTop: '12px',
+                padding: '10px 14px',
+                borderRadius: '10px',
+                background: '#fff1f2',
+                border: '1px solid #fecdd3',
+                color: '#be123c',
+                fontSize: '13px',
+                fontWeight: 600
+              }}>
+                🔴 Cette catégorie est momentanément indisponible — ajout au panier désactivé.
+              </div>
+            )}
             <p className="detail-lead" id="productLead">{p.desc}</p>
             
             <div className="separator"></div>
@@ -253,13 +273,21 @@ function ProductContent() {
                 className="btn btn-primary add-btn"
                 id="productAdd"
                 type="button"
+                aria-disabled={isUnavailable}
+                style={isUnavailable ? { opacity: 0.55, cursor: 'not-allowed', background: '#c9bfc2', borderColor: '#c9bfc2' } : undefined}
                 onClick={() => handleAddToCart(false)}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 8h14l1 13H4L5 8Z" />
-                  <path d="M9 9V6a3 3 0 0 1 6 0v3" />
-                </svg>{' '}
-                Ajouter au panier
+                {isUnavailable ? (
+                  'Indisponible'
+                ) : (
+                  <>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 8h14l1 13H4L5 8Z" />
+                      <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+                    </svg>{' '}
+                    Ajouter au panier
+                  </>
+                )}
               </button>
 
               <button
@@ -286,15 +314,20 @@ function ProductContent() {
 
             <button
               className="btn btn-outline"
-              style={{ width: '100%' }}
+              style={{ width: '100%', ...(isUnavailable ? { opacity: 0.55, cursor: 'not-allowed' } : {}) }}
               id="productBuy"
               type="button"
+              aria-disabled={isUnavailable}
               onClick={() => handleAddToCart(true)}
             >
-              Commander cet article{' '}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 12h14m-6-6 6 6-6 6" />
-              </svg>
+              {isUnavailable ? 'Catégorie indisponible' : (
+                <>
+                  Commander cet article{' '}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                  </svg>
+                </>
+              )}
             </button>
 
             <div className="detail-points">

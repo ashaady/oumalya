@@ -31,6 +31,7 @@ export default function HomePage() {
   const {
     products,
     categories,
+    isCategoryUnavailable,
     homeSettings,
     cart,
     addToCart,
@@ -343,33 +344,80 @@ export default function HomePage() {
               </Link>
             </div>
             <div className="product-grid">
-              {activeProducts.slice(0, 8).map(p => (
-                <article key={p.id} className="product-card" id={`produit-${p.id}`}>
-                  <div className="product-image-wrap">
-                    <Link href={`/produit?id=${p.id}`}>
-                      <img alt={p.name} loading="lazy" src={p.img || p.image} />
-                    </Link>
-                    <button
-                      aria-label={`Ajouter ${p.name} aux favoris`}
-                      aria-pressed={isFavorite(p.id)}
-                      className={`favorite ${isFavorite(p.id) ? 'is-favorite' : ''}`}
-                      onClick={() => toggleFavorite(p.id)}
+              {activeProducts.slice(0, 8).map(p => {
+                const isUnavailable = isCategoryUnavailable(p.category || p.cat);
+                return (
+                  <article key={p.id} className="product-card" id={`produit-${p.id}`} style={isUnavailable ? { opacity: 0.82 } : undefined}>
+                    <div className="product-image-wrap">
+                      <Link
+                        href={isUnavailable ? '#' : `/produit?id=${p.id}`}
+                        onClick={isUnavailable ? (e) => {
+                          e.preventDefault();
+                          showToast('Cette catégorie est momentanément indisponible.');
+                        } : undefined}
+                      >
+                        <img
+                          alt={p.name}
+                          loading="lazy"
+                          src={p.img || p.image}
+                          style={isUnavailable ? { filter: 'grayscale(40%)' } : undefined}
+                        />
+                      </Link>
+                      {isUnavailable && (
+                        <span style={{
+                          position: 'absolute', top: '10px', left: '10px', zIndex: 2,
+                          background: 'rgba(18,14,16,0.82)', color: '#fff',
+                          padding: '3px 9px', borderRadius: '999px', fontSize: '10px', fontWeight: 700
+                        }}>
+                          Indisponible
+                        </span>
+                      )}
+                      <button
+                        aria-label={`Ajouter ${p.name} aux favoris`}
+                        aria-pressed={isFavorite(p.id)}
+                        className={`favorite ${isFavorite(p.id) ? 'is-favorite' : ''}`}
+                        onClick={() => toggleFavorite(p.id)}
+                      >
+                        <svg style={{ fill: isFavorite(p.id) ? '#eb5c8e' : 'none' }}>
+                          <use href="#i-heart"></use>
+                        </svg>
+                      </button>
+                    </div>
+                    <Link
+                      href={isUnavailable ? '#' : `/produit?id=${p.id}`}
+                      onClick={isUnavailable ? (e) => {
+                        e.preventDefault();
+                        showToast('Cette catégorie est momentanément indisponible.');
+                      } : undefined}
                     >
-                      <svg style={{ fill: isFavorite(p.id) ? '#eb5c8e' : 'none' }}>
-                        <use href="#i-heart"></use>
-                      </svg>
+                      <p className="product-name">{p.name}</p>
+                    </Link>
+                    <p className="price">{formatPrice(p.price)}</p>
+                    <button
+                      className="add-cart"
+                      data-product={p.id}
+                      aria-disabled={isUnavailable}
+                      style={isUnavailable ? { opacity: 0.55, cursor: 'not-allowed', background: '#e5dfe1', color: '#4e4e4e' } : undefined}
+                      onClick={() => {
+                        if (isUnavailable) {
+                          showToast('Cette catégorie est momentanément indisponible.');
+                          return;
+                        }
+                        addToCart(p.id);
+                      }}
+                    >
+                      {isUnavailable ? (
+                        'Indisponible'
+                      ) : (
+                        <>
+                          <svg><use href="#i-bag"></use></svg>
+                          Ajouter au panier
+                        </>
+                      )}
                     </button>
-                  </div>
-                  <Link href={`/produit?id=${p.id}`}>
-                    <p className="product-name">{p.name}</p>
-                  </Link>
-                  <p className="price">{formatPrice(p.price)}</p>
-                  <button className="add-cart" data-product={p.id} onClick={() => addToCart(p.id)}>
-                    <svg><use href="#i-bag"></use></svg>
-                    Ajouter au panier
-                  </button>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           </section>
 
@@ -512,17 +560,25 @@ export default function HomePage() {
           {searchResults.length === 0 ? (
             <p>Aucun résultat.</p>
           ) : (
-            searchResults.map(p => (
-              <button
-                key={p.id}
-                onClick={() => {
-                  closeSearch();
-                  router.push(`/produit?id=${p.id}`);
-                }}
-              >
-                {p.name} — {formatPrice(p.price)}
-              </button>
-            ))
+            searchResults.map(p => {
+              const isUnavailable = isCategoryUnavailable(p.category || p.cat);
+              return (
+                <button
+                  key={p.id}
+                  onClick={() => {
+                    if (isUnavailable) {
+                      showToast('Cette catégorie est momentanément indisponible.');
+                      return;
+                    }
+                    closeSearch();
+                    router.push(`/produit?id=${p.id}`);
+                  }}
+                  style={isUnavailable ? { opacity: 0.6 } : undefined}
+                >
+                  {p.name} — {formatPrice(p.price)}{isUnavailable ? ' (Indisponible)' : ''}
+                </button>
+              );
+            })
           )}
         </div>
       </section>
