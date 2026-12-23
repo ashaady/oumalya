@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
+
+export const dynamic = 'force-dynamic';
 import path from 'path';
 import { CategoryItem, DEFAULT_CATEGORIES } from '@/data/categories';
 import {
