@@ -66,7 +66,7 @@ function BoutiqueContent() {
       const matchesCat =
         category === 'all' ||
         (category === 'favorites' && favorites[p.id]) ||
-        category === pCat;
+        category.toLowerCase() === pCat.toLowerCase();
 
       const normQuery = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       const normName = p.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -245,7 +245,9 @@ function BoutiqueContent() {
                 <p>{categories.length > 1 ? `Découvrez nos ${categories.length} univers.` : 'Découvrez nos pièces sélectionnées.'}</p>
               </div>
               <div className="category-cards" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                {categories.map(c => {
+                {[...categories]
+                  .sort((a, b) => (a.available === false ? 1 : 0) - (b.available === false ? 1 : 0))
+                  .map(c => {
                   const count = products.filter(p => (p.category || p.cat) === c.id).length;
                   return (
                     <button

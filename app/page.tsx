@@ -202,14 +202,16 @@ export default function HomePage() {
             onTouchEnd={() => { setTimeout(() => { isCatPausedRef.current = false; }, 4000); }}
           >
             {categories && categories.length > 0 ? (
-              categories.map((cat) => {
+              [...categories]
+                .sort((a, b) => (a.available === false ? 1 : 0) - (b.available === false ? 1 : 0))
+                .map((cat) => {
                 const customCard = homeSettings?.categoryCards?.find(c => c.id === cat.id);
                 const isAbaya = cat.id === 'abayas' || cat.id === 'abaya';
                 const cardClass = isAbaya ? 'category abaya abayas' : `category ${cat.id}`;
                 const title = customCard?.title || cat.name;
                 const subtitle = customCard?.subtitle || (isAbaya ? 'Élégance, confort et modernité' : cat.id === 'crocs' ? 'Confort et style au quotidien' : 'Découvrez notre collection exclusive');
                 const image = cat.image || customCard?.image || (cat.id === 'crocs' ? '/images/category-crocs.jpg' : '/images/category-abayas.jpg');
-                const link = customCard?.link || `/boutique?categorie=${cat.id}`;
+                const link = `/boutique?categorie=${encodeURIComponent(cat.id)}`;
                 const objectPos = customCard?.objectPosition || (isAbaya ? 'center 15%' : 'center');
                 const isUnavailable = cat.available === false;
                 return (
