@@ -8,7 +8,7 @@ import { PRODUCTS, formatPrice } from '@/data/products';
 
 export default function FavorisPage() {
   const { products, favorites, isCategoryUnavailable, showToast } = useCart();
-  const favoriteProducts = products.filter(p => !!favorites[p.id]);
+  const favoriteProducts = products.filter(p => !!favorites[p.id] && !isCategoryUnavailable(p.category || p.cat));
 
   return (
     <SubpageLayout>

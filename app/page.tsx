@@ -72,11 +72,14 @@ export default function HomePage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [closeCart, closeSearch]);
 
-  const validCatIds = useMemo(() => new Set(categories.map(c => c.id)), [categories]);
+  const validCatIds = useMemo(() => new Set(categories.map(c => c.id.toLowerCase())), [categories]);
   const activeProducts = useMemo(() => {
     if (!categories.length) return products;
-    return products.filter(p => validCatIds.has(p.category || p.cat));
-  }, [products, validCatIds]);
+    return products.filter(p => {
+      const pCat = (p.category || p.cat || '').toLowerCase();
+      return validCatIds.has(pCat) && !isCategoryUnavailable(pCat);
+    });
+  }, [products, categories, validCatIds, isCategoryUnavailable]);
 
   const searchResults = activeProducts.filter(p =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase().trim())

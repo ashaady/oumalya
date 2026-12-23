@@ -49,7 +49,7 @@ function ProductContent() {
     }
   };
 
-  const related = products.filter(x => x.id !== p.id).slice(0, 3);
+  const related = products.filter(x => x.id !== p.id && !isCategoryUnavailable(x.category || x.cat)).slice(0, 3);
 
   return (
     <SubpageLayout>

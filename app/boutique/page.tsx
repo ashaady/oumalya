@@ -72,8 +72,11 @@ function BoutiqueContent() {
     const normSelected = category.toLowerCase();
     let list = products.filter(p => {
       const pCat = (p.category || p.cat || '').trim().toLowerCase();
-      // If categories are configured, hide products whose category was deleted
+      // If categories are configured, hide products whose category was deleted or marked unavailable
       if (validCatIds.size > 0 && !validCatIds.has(pCat)) {
+        return false;
+      }
+      if (isCategoryUnavailable(pCat)) {
         return false;
       }
       const matchesCat =
@@ -97,7 +100,7 @@ function BoutiqueContent() {
     }
 
     return list;
-  }, [products, categories, category, query, sort, favorites]);
+  }, [products, categories, category, query, sort, favorites, isCategoryUnavailable]);
 
   const openQuick = (p: Product) => {
     if (isCategoryUnavailable(p.category || p.cat)) {
