@@ -41,12 +41,12 @@ function BoutiqueContent() {
   // Sync category with URL search param (?categorie=...)
   useEffect(() => {
     const cat = searchParams.get('categorie');
-    if (cat && (!categories.length || categories.some(c => c.id === cat))) {
+    if (cat) {
       setCategory(cat);
     } else {
       setCategory('all');
     }
-  }, [searchParams, categories]);
+  }, [searchParams]);
 
   const selectCategory = (val: string, scroll = false) => {
     setCategory(val);
